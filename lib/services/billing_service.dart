@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -29,8 +28,6 @@ class BillingService extends ChangeNotifier {
   factory BillingService() => _instance;
 
   BillingService._internal();
-
-  bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
   bool get isPremium => _isPremium;
   bool get isInitialized => _isInitialized;
@@ -88,8 +85,11 @@ class BillingService extends ChangeNotifier {
       },
     );
 
-    // iOS restore prompts for the Apple ID, so only run it from the Restore button.
-    if (!_isIOS) await _verifyPurchaseStatus();
+    // Check the store at every launch so the cached flag can't outlive the
+    // purchase. On iOS this matters because the Keychain survives uninstall
+    // (B6). With StoreKit 2 (iOS 15+) restorePurchases only reads
+    // Transaction.currentEntitlements: no Apple ID prompt, works offline.
+    await _verifyPurchaseStatus();
   }
 
   Future<void> _loadCachedStatus() async {
@@ -229,8 +229,7 @@ class BillingService extends ChangeNotifier {
     }
   }
 
-  Future<bool> restorePurchase({bool userInitiated = false}) async {
-    if (_isIOS && !userInitiated) return _isPremium;
+  Future<bool> restorePurchase() async {
     _isReset = false;
     await _storage.write(key: _resetKey, value: 'false');
     await _verifyPurchaseStatus();

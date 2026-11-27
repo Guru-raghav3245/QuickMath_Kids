@@ -41,9 +41,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen>
 
   Future<void> _restore(BuildContext context) async {
     setState(() => _isRestoring = true);
-    final restored = await ref
-        .read(billingServiceProvider)
-        .restorePurchase(userInitiated: true);
+    final restored = await ref.read(billingServiceProvider).restorePurchase();
     if (!mounted) return;
     setState(() => _isRestoring = false);
     showTopSnackBar(context, SnackBar(
