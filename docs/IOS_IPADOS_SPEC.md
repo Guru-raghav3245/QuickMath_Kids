@@ -29,6 +29,13 @@ Status: proposed. Scope: technical changes only (code, project config, build). S
 | 3.7 Copy (FAQ, README) | Done (`a53e549`) |
 | X7, privacy manifest (3.8) | Done (`9da8e17`): `ITSAppUsesNonExemptEncryption = false`; `PrivacyInfo.xcprivacy` (no tracking, no data collected, UserDefaults CA92.1) in the Runner target. Pod manifests not individually checked. |
 | B8 StoreKit file in git | `ios/Products.storekit` committed (`73b2410`); it was gitignored before, so fresh clones lacked it |
+| B6 (cached premium survives uninstall) | Fixed: the launch-time store check now also runs on iOS and overrides the Keychain flag. StoreKit 2's restore reads `Transaction.currentEntitlements` silently, so there is no Apple ID prompt. Verified on the simulator: seeded `is_premium=true`, uninstalled, reinstalled; cached `true` was revoked after the store check. Keeping a *real* purchase across reinstall still needs the Xcode reinstall + Restore test. |
+| P1 (iPad share anchor) | Done: `sharePositionOrigin` from the share button (`result_screen.dart`); not yet tried on a physical iPad |
+| P2 (orientation) | Done, option A: portrait-only, `UIRequiresFullScreen = true`; iPad may rotate only to show a "rotate to portrait" overlay (`main.dart`) |
+| P3, P4 (large-screen layout, dialogs and sheets) | Done (`c732e2e`): `PageColumn`/`PageWidth` content widths, 1.5x text at width >= 600, bounded dialogs and bottom sheets |
+| X4 (icons) | Checked: 1024 marketing icon has no alpha; iPad 76 and 83.5 sizes present |
+| X6 (status bar) | `UIStatusBarHidden = false`: status bar shown |
+| X8 `Podfile.lock` | Not committed: `ios/` is gitignored and the lock file was never force-added |
 
 Billing test notes (2026-11-27):
 
@@ -50,7 +57,7 @@ Priority: **P0** is required to ship, **P1** is expected by App Review or users,
 | B3 | Add a visible **Restore Purchases** button (Apple requirement for non-consumables). It calls `InAppPurchase.restorePurchases()`, and the result flows through the existing `_handlePurchaseUpdates`. Place it on `PurchaseScreen`. | `lib/screens/purchase_screen.dart`, `billing_service.dart` |
 | B4 | Verify that `completePurchase` runs for iOS transactions. The existing `pendingCompletePurchase` checks should cover it, but test `purchased`, `restored` and `error` paths in the sandbox. Unfinished transactions are redelivered on every launch. | `billing_service.dart` (~lines 138, 253) |
 | B5 | Hide or replace the **Redeem Code** UI on iOS. It opens `play.google.com/redeem`. Either hide it behind `Platform.isAndroid` (P0) or implement Apple Offer Code redemption (`presentCodeRedemptionSheet` from `in_app_purchase_storekit`, P2). Also review the promo-code branch (`billing_service.dart` ~line 55), which grants premium locally and must not become a bypass in the iOS build. | `purchase_screen.dart` (~lines 398-435), `billing_service.dart` |
-| B6 | Review the `is_reset` and cached-premium logic against iOS semantics. The Keychain (flutter_secure_storage) **survives uninstall** on iOS, so a cached `is_premium=true` can outlive the purchase. Make `restorePurchases` the source of truth on first launch after install. | `billing_service.dart` |
+| B6 | Review the `is_reset` and cached-premium logic against iOS semantics. The Keychain (flutter_secure_storage) **survives uninstall** on iOS, so a cached `is_premium=true` can outlive the purchase. Make `restorePurchases` the source of truth on first launch after install. **Done:** checked at every launch (see 2a). | `billing_service.dart` |
 | B7 | Enable the **In-App Purchase** capability in Xcode (Signing & Capabilities). | `ios/Runner.xcodeproj` |
 | B8 | Add a StoreKit configuration file for simulator and local testing (optional but recommended). | `ios/` |
 
