@@ -22,8 +22,15 @@ Status: proposed. Scope: technical changes only (code, project config, build). S
 | X1, X3, X8 (display name, deployment target 15.0, pods) | Done; simulator build runs on iPad Pro 13" and iPhone 18 Pro |
 | B1 (remove Android-only guards), B3 (Restore button), B5 (hide promo UI), B8 (`ios/Products.storekit` + scheme reference) | Code done |
 | B4 (finish failed/cancelled transactions; purchase result from stream) | Code done |
-| **Billing end-to-end testing** | **NOT completed.** First attempt on the simulator showed "Product not found". Likely causes: the app was not launched from Xcode, so `ios/Products.storekit` was not applied, or the scheme's `StoreKitConfigurationFileReference` path (`../../Products.storekit`) did not resolve. Unverified. Retry from Xcode; if it still fails, set the file manually under Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Options ▸ StoreKit Configuration. Still to verify: buy, cancel, reinstall + Restore (B6). |
+| **Billing end-to-end testing** (local StoreKit, simulator) | **Buy: passed** (2026-11-27, iPhone 17 Pro, iOS 26.5, launched from Xcode): product loads, purchase sheet, "Welcome to Premium!", premium UI. **Cancel and reinstall + Restore: not yet run.** Sandbox (App Store Connect, B2) not tested. See notes below. |
 | 3.5 TTS (iOS audio session, rate/pitch mapping) | Code done; not yet verified by ear with the silent switch on |
+
+Billing test notes (2026-11-27):
+
+- **"Product not found" cause:** the scheme's StoreKit path was wrong. Xcode resolves `StoreKitConfigurationFileReference` relative to `Runner.xcodeproj`, so the correct value is `../Products.storekit` (was `../../`). With the wrong path Xcode applied no config and the app queried the real App Store. Fixed in `bde0ae2`.
+- **Purchase spinner hang:** `in_app_purchase_storekit` 0.4.10+1 (StoreKit 2 mode) sets `purchaseID` to null for transaction id 0, then `completePurchase` does `purchaseID!`. Xcode-local transactions start at 0, so the first test purchase threw inside `_handlePurchaseUpdates` before `_finishPurchaseFlow`. `BillingService._completePurchase` now logs the error instead (`866ca9c`). Production and Sandbox ids are never 0. The id-0 transaction stays unfinished and is redelivered at each launch, which re-grants premium.
+- **Resetting to free tier for a test:** delete transactions in Debug ▸ StoreKit ▸ Manage Transactions, *then* tap Reset Premium (Debug). Reset alone is undone at next launch while a transaction exists.
+- **Automation:** not viable headless. `xcodebuild test` ignores the scheme's StoreKit config; a hosted unit test's `SKTestSession` starts after the plugin has connected to StoreKit at launch; a UI test's session registers for the test-runner bundle, not the app. Only Xcode's Run action (manual or via AppleScript) applies the config. Test by hand from Xcode.
 
 ## 3. Work items
 
