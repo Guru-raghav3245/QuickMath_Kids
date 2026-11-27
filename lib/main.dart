@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:upgrader/upgrader.dart';
 import 'app_theme.dart';
 import 'package:quickmath_kids/services/billing_service.dart';
+import 'package:quickmath_kids/services/reminder_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,13 @@ void main() async {
   await SystemChrome.setPreferredOrientations(isIPad
       ? DeviceOrientation.values
       : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+  // Android shows reminders even while the app is open, so they are only
+  // scheduled while it is in the background (no-op on iOS).
+  ReminderService.onAppForeground();
+  AppLifecycleListener(
+    onShow: ReminderService.onAppForeground,
+    onHide: ReminderService.onAppBackground,
+  );
   runApp(const ProviderScope(child: MyApp()));
 }
 

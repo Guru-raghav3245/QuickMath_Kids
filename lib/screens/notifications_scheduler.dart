@@ -1,10 +1,8 @@
 import 'package:quickmath_kids/widgets/page_column.dart';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:timezone/timezone.dart' as tz;
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:quickmath_kids/services/reminder_service.dart';
 import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class NotificationDemo extends StatefulWidget {
@@ -15,73 +13,25 @@ class NotificationDemo extends StatefulWidget {
 }
 
 class _NotificationDemoState extends State<NotificationDemo> {
-  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
   TimeOfDay _selectedTime = TimeOfDay.now();
-  List<PendingNotificationRequest> _pendingNotifications = [];
-
-  // Updated message to specifically remind the user of their scheduled practice time
-  final List<String> _motivationalMessages = [
-    "It's time! You set this reminder to practice math now.",
-  ];
+  List<TimeOfDay> _reminders = [];
 
   @override
   void initState() {
     super.initState();
-    tz.initializeTimeZones();
-    // Must finish initializing before the plugin is queried (fails on iOS otherwise).
-    _initializeNotifications().then((_) => _loadPendingNotifications());
+    _loadReminders();
   }
 
-  Future<void> _initializeNotifications() async {
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    // iOS: no permission prompt on init; we ask when the user taps "Set Daily Reminder".
-    const DarwinInitializationSettings initializationSettingsDarwin =
-        DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-
-    const InitializationSettings initializationSettings =
-        InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: initializationSettingsDarwin,
-    );
-
-    const AndroidNotificationChannel channel = AndroidNotificationChannel(
-      'reminder_channel_id',
-      'Daily Motivation',
-      description: 'Channel for daily motivational reminders',
-      importance: Importance.max,
-    );
-
-    await flutterLocalNotificationsPlugin.initialize(
-      settings: initializationSettings,
-      onDidReceiveNotificationResponse:
-          (NotificationResponse notificationResponse) {
-        print('Notification tapped: ${notificationResponse.payload}');
-      },
-    );
-
-    await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(channel);
-  }
-
-  String _getRandomMotivationalMessage() {
-    // Since we now have a specific message, this will return that message.
-    // Keeping the logic flexible in case you want to add variations later.
-    final random = Random();
-    return _motivationalMessages[random.nextInt(_motivationalMessages.length)];
+  Future<void> _loadReminders() async {
+    final reminders = await ReminderService.load();
+    if (!mounted) return;
+    setState(() => _reminders = reminders);
   }
 
   Future<void> _scheduleDailyNotification() async {
+    await ReminderService.ensureInitialized();
     // iOS only (null elsewhere): ask for permission now, on a user action.
-    final iosGranted = await flutterLocalNotificationsPlugin
+    final iosGranted = await ReminderService.plugin
         .resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin>()
         ?.requestPermissions(alert: true, badge: false, sound: true);
@@ -93,75 +43,16 @@ class _NotificationDemoState extends State<NotificationDemo> {
       return;
     }
 
-    final now = DateTime.now();
-    var scheduledDate = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      _selectedTime.hour,
-      _selectedTime.minute,
-    );
-
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
-    }
-
-    tz.TZDateTime tzScheduledDate = tz.TZDateTime.from(scheduledDate, tz.local);
-
-    final motivationalMessage = _getRandomMotivationalMessage();
-
-    final AndroidNotificationDetails androidNotificationDetails =
-        AndroidNotificationDetails(
-      'reminder_channel_id',
-      'Daily Motivation',
-      channelDescription: 'Channel for daily motivational reminders',
-      importance: Importance.max,
-      priority: Priority.high,
-      showWhen: true,
-      enableVibration: true,
-      playSound: true,
-      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
-    );
-
-    final NotificationDetails notificationDetails = NotificationDetails(
-      android: androidNotificationDetails,
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: false,
-        presentSound: true,
-      ),
-    );
-
-    int notificationId = scheduledDate.millisecondsSinceEpoch ~/ 1000;
-
     try {
-      await flutterLocalNotificationsPlugin.zonedSchedule(
-        id: notificationId,
-        title: 'Math Practice Time', // Updated title to match the context
-        body: motivationalMessage,
-        scheduledDate: tzScheduledDate,
-        notificationDetails: notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        payload: 'daily_reminder_$notificationId',
-        matchDateTimeComponents: DateTimeComponents.time,
-      );
-
-      await _loadPendingNotifications();
-
+      await ReminderService.add(_selectedTime);
+      await _loadReminders();
+      if (!mounted) return;
       _showSuccessDialog(
         'Daily practice reminder set for ${_selectedTime.format(context)}',
       );
     } catch (e) {
       _showErrorDialog('Error scheduling notification: $e');
     }
-  }
-
-  Future<void> _loadPendingNotifications() async {
-    final pendingNotifications =
-        await flutterLocalNotificationsPlugin.pendingNotificationRequests();
-    setState(() {
-      _pendingNotifications = pendingNotifications;
-    });
   }
 
   Future<void> _selectTime(BuildContext context) async {
@@ -418,8 +309,8 @@ class _NotificationDemoState extends State<NotificationDemo> {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () async {
-                      await flutterLocalNotificationsPlugin.cancelAll();
-                      await _loadPendingNotifications();
+                      await ReminderService.clear();
+                      await _loadReminders();
                       showTopSnackBar(context, 
                         SnackBar(
                           content: Text(
@@ -461,7 +352,7 @@ class _NotificationDemoState extends State<NotificationDemo> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _pendingNotifications.isEmpty
+                  _reminders.isEmpty
                       ? Card(
                           elevation: 4,
                           shape: RoundedRectangleBorder(
@@ -485,12 +376,9 @@ class _NotificationDemoState extends State<NotificationDemo> {
                       : ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: _pendingNotifications.length,
+                          itemCount: _reminders.length,
                           itemBuilder: (context, index) {
-                            final notification = _pendingNotifications[index];
-                            final scheduledTime =
-                                DateTime.fromMillisecondsSinceEpoch(
-                                    notification.id * 1000);
+                            final time = _reminders[index];
                             return Card(
                               elevation: 4,
                               margin: const EdgeInsets.symmetric(vertical: 6),
@@ -507,7 +395,7 @@ class _NotificationDemoState extends State<NotificationDemo> {
                                       size: 28),
                                 ),
                                 title: Text(
-                                  'Daily at ${TimeOfDay.fromDateTime(scheduledTime).format(context)}',
+                                  'Daily at ${time.format(context)}',
                                   style: GoogleFonts.poppins(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
@@ -518,9 +406,8 @@ class _NotificationDemoState extends State<NotificationDemo> {
                                   icon: Icon(Icons.delete,
                                       color: theme.colorScheme.error),
                                   onPressed: () async {
-                                    await flutterLocalNotificationsPlugin
-                                        .cancel(id: notification.id);
-                                    await _loadPendingNotifications();
+                                    await ReminderService.remove(time);
+                                    await _loadReminders();
                                   },
                                 ),
                               ),
