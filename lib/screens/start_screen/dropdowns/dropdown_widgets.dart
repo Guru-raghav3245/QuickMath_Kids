@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -80,6 +81,7 @@ class OperationDropdown extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: PageWidth.sheet),
       backgroundColor: Colors.transparent,
       builder: (context) => _OperationGridSheet(
         selectedOperation: selectedOperation,
@@ -260,7 +262,7 @@ class _OperationGridSheet extends StatelessWidget {
       case Operation.additionBeginner:
         return '+1 to +10, 1-10';
       case Operation.additionIntermediate:
-        return '10-50';
+        return '10-50, Level C';
       case Operation.additionAdvanced:
         return '50-200';
       // Subtraction
@@ -581,6 +583,7 @@ class RangeDropdown extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: PageWidth.sheet),
       backgroundColor: Colors.transparent,
       builder: (context) => _RangeGridSheet(
         items: items,

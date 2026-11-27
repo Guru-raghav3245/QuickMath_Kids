@@ -27,7 +27,7 @@ class AppDrawer extends ConsumerWidget {
     final isDarkMode = ref.watch(darkModeProvider);
 
     return Drawer(
-      width: MediaQuery.of(context).size.width * 0.75,
+      width: (MediaQuery.sizeOf(context).width * 0.75).clamp(0.0, 400.0),
       child: Container(
         color: theme.scaffoldBackgroundColor,
         child: ListView(

@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quickmath_kids/screens/start_screen/start_screen.dart';
@@ -8,10 +9,14 @@ import 'package:quickmath_kids/services/billing_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  // iPad may rotate so we can show a "use portrait" warning; everything else
+  // stays portrait-locked.
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final isIPad = Platform.isIOS &&
+      view.physicalSize.shortestSide / view.devicePixelRatio >= 600;
+  await SystemChrome.setPreferredOrientations(isIPad
+      ? DeviceOrientation.values
+      : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
   runApp(const ProviderScope(child: MyApp()));
 }
 
@@ -150,7 +155,64 @@ class MyApp extends ConsumerWidget {
         theme: AppTheme.getTheme(ref, false, context),
         darkTheme: AppTheme.getTheme(ref, true, context),
         themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+        // Cap content width on iPad/tablets; phones are unaffected.
+        // The app is portrait-only; warn when an iPad is rotated to landscape.
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final landscape = mq.orientation == Orientation.landscape;
+          // Phone-sized hardcoded fonts are too small on tablets; scale all
+          // text 1.5x there, on top of the user's system text size.
+          final tabletBoost = mq.size.width >= 600 ? 1.5 : 1.0;
+          return MediaQuery(
+            data: mq.copyWith(
+                textScaler:
+                    TextScaler.linear(mq.textScaler.scale(1.0) * tabletBoost)),
+            child: Stack(
+              children: [
+                child!,
+                if (landscape)
+                  const Positioned.fill(child: _LandscapeWarning()),
+              ],
+            ),
+          );
+        },
         home: const SplashScreen(),
+      ),
+    );
+  }
+}
+
+class _LandscapeWarning extends StatelessWidget {
+  const _LandscapeWarning();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.scaffoldBackgroundColor,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.screen_rotation,
+                  size: 72, color: theme.colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                'Please rotate your device',
+                style: theme.textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'QuickMath Kids is designed to be used in portrait mode.',
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

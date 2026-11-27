@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../question_logic/wrong_answer_service.dart';
@@ -195,125 +196,128 @@ class _WrongAnswersScreenState extends State<WrongAnswersScreen> {
                     ],
                   ),
                 )
-              : ListView.builder(
-                  itemCount: _wrongQuestions.length,
-                  padding: const EdgeInsets.all(16),
-                  itemBuilder: (context, index) {
-                    final question = _wrongQuestions[index];
-                    final uniqueKey = question['timestamp'] ??
-                        '${question['question']}_$index';
+              : PageColumn(
+                  maxWidth: PageWidth.content,
+                  child: ListView.builder(
+                    itemCount: _wrongQuestions.length,
+                    padding: const EdgeInsets.all(16),
+                    itemBuilder: (context, index) {
+                      final question = _wrongQuestions[index];
+                      final uniqueKey = question['timestamp'] ??
+                          '${question['question']}_$index';
 
-                    return Dismissible(
-                      key: ValueKey(uniqueKey),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        color: Colors.red,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        alignment: Alignment.centerRight,
-                        child: const Icon(Icons.delete, color: Colors.white),
-                      ),
-                      onDismissed: (direction) => _removeWrongQuestion(index),
-                      child: Card(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(Icons.category,
-                                      size: 16,
-                                      color: theme.colorScheme.primary),
-                                  const SizedBox(width: 8),
-                                  // FIXED: Added Expanded to prevent overflow
-                                  Expanded(
-                                    child: Text(
-                                      question['category'] ??
-                                          'Unknown category',
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 14,
-                                        color: theme.colorScheme.primary,
+                      return Dismissible(
+                        key: ValueKey(uniqueKey),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          color: Colors.red,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          alignment: Alignment.centerRight,
+                          child: const Icon(Icons.delete, color: Colors.white),
+                        ),
+                        onDismissed: (direction) => _removeWrongQuestion(index),
+                        child: Card(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.category,
+                                        size: 16,
+                                        color: theme.colorScheme.primary),
+                                    const SizedBox(width: 8),
+                                    // FIXED: Added Expanded to prevent overflow
+                                    Expanded(
+                                      child: Text(
+                                        question['category'] ??
+                                            'Unknown category',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                          color: theme.colorScheme.primary,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Question: ${question['question'] ?? 'N/A'}',
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 16,
-                                  color: Colors.deepOrange,
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Icon(Icons.close,
-                                      color: theme.colorScheme.error, size: 16),
-                                  const SizedBox(width: 8),
-                                  // FIXED: Added Expanded
-                                  Expanded(
-                                    child: Text(
-                                      'Your answer: ${question['userAnswer'] ?? 'N/A'}',
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 14,
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Question: ${question['question'] ?? 'N/A'}',
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.deepOrange,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Icon(Icons.close,
                                         color: theme.colorScheme.error,
+                                        size: 16),
+                                    const SizedBox(width: 8),
+                                    // FIXED: Added Expanded
+                                    Expanded(
+                                      child: Text(
+                                        'Your answer: ${question['userAnswer'] ?? 'N/A'}',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 14,
+                                          color: theme.colorScheme.error,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Icon(Icons.check,
-                                      color: theme.colorScheme.primary,
-                                      size: 16),
-                                  const SizedBox(width: 8),
-                                  // FIXED: Added Expanded
-                                  Expanded(
-                                    child: Text(
-                                      'Correct answer: ${question['correctAnswer'] ?? 'N/A'}',
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 14,
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(Icons.check,
                                         color: theme.colorScheme.primary,
+                                        size: 16),
+                                    const SizedBox(width: 8),
+                                    // FIXED: Added Expanded
+                                    Expanded(
+                                      child: Text(
+                                        'Correct answer: ${question['correctAnswer'] ?? 'N/A'}',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 14,
+                                          color: theme.colorScheme.primary,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Icon(Icons.star,
-                                      color: Colors.yellow[700], size: 16),
-                                  const SizedBox(width: 8),
-                                  // FIXED: Added Expanded
-                                  Expanded(
-                                    child: Text(
-                                      'Times answered correctly: ${question['correctCount'] ?? 0}',
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 14,
-                                        color: Colors.yellow[700],
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(Icons.star,
+                                        color: Colors.yellow[700], size: 16),
+                                    const SizedBox(width: 8),
+                                    // FIXED: Added Expanded
+                                    Expanded(
+                                      child: Text(
+                                        'Times answered correctly: ${question['correctCount'] ?? 0}',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 14,
+                                          color: Colors.yellow[700],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  )),
     );
   }
 }

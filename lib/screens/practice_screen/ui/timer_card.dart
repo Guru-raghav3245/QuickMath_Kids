@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 Widget buildTimerCard(String time, BuildContext context) {
   final theme = Theme.of(context);
   final screenWidth = MediaQuery.of(context).size.width;
-  final scale = screenWidth / 360; 
-  final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.2) : scale;
+  final scale = screenWidth / 360;
+  final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.5) : scale;
   final isTablet = screenWidth > 600;
 
   double paddingHorizontal = isTablet ? screenWidth * 0.06 : 16 * adjustedScale;
@@ -15,9 +15,9 @@ Widget buildTimerCard(String time, BuildContext context) {
   final textColor = isDarkMode ? Colors.black : Colors.white;
 
   return Card(
-    elevation: theme.cardTheme.elevation, 
-    shape: theme.cardTheme.shape, 
-    color: cardBackgroundColor, 
+    elevation: theme.cardTheme.elevation,
+    shape: theme.cardTheme.shape,
+    color: cardBackgroundColor,
     child: Padding(
       padding: EdgeInsets.symmetric(
         vertical: paddingVertical,
@@ -29,14 +29,14 @@ Widget buildTimerCard(String time, BuildContext context) {
             'Time',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w500,
-              color: textColor, 
+              color: textColor,
             ),
           ),
           SizedBox(height: 4 * adjustedScale),
           Text(
             time,
             style: theme.textTheme.headlineMedium?.copyWith(
-              color: textColor, 
+              color: textColor,
               fontWeight: FontWeight.bold,
             ),
           ),

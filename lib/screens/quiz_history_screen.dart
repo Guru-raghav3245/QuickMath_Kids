@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:quickmath_kids/question_logic/enum_values.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,7 +28,8 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
     });
     final quizzes = await QuizHistoryService.getQuizzes();
     setState(() {
-      _quizzes = quizzes..sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
+      _quizzes = quizzes
+        ..sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
       _isLoading = false;
     });
   }
@@ -251,10 +253,13 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
         ),
         actions: [
           if (!_isLoading && _quizzes.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.delete_sweep),
-              tooltip: 'Clear all quizzes',
-              onPressed: _clearAllQuizzes,
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: IconButton(
+                icon: const Icon(Icons.delete_sweep),
+                tooltip: 'Clear all quizzes',
+                onPressed: _clearAllQuizzes,
+              ),
             ),
         ],
       ),
@@ -265,7 +270,8 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.history, size: 64, color: theme.colorScheme.primary),
+                      Icon(Icons.history,
+                          size: 64, color: theme.colorScheme.primary),
                       const SizedBox(height: 16),
                       Text(
                         'No quiz history yet!',
@@ -287,61 +293,68 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
                     ],
                   ),
                 )
-              : ListView.builder(
-                  itemCount: _quizzes.length,
-                  padding: const EdgeInsets.all(16),
-                  itemBuilder: (context, index) {
-                    final quiz = _quizzes[index];
-                    return Dismissible(
-                      key: ValueKey(quiz['title']),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        color: Colors.red,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        alignment: Alignment.centerRight,
-                        child: const Icon(Icons.delete, color: Colors.white),
-                      ),
-                      onDismissed: (direction) => _removeQuiz(quiz['title']),
-                      child: Card(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        child: ListTile(
-                          title: Text(
-                            quiz['title'],
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.edit),
-                            onPressed: () => _renameQuiz(quiz['title']),
-                            tooltip: 'Rename quiz',
-                          ),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => ResultScreen.fromHistory(
-                                  title: quiz['title'],
-                                  answeredQuestions: List<String>.from(quiz['questions']),
-                                  answeredCorrectly: List<bool>.from(quiz['correctness']),
-                                  totalTime: quiz['totalTime'],
-                                  operation: Operation.values.firstWhere(
-                                    (op) => op.toString().split('.').last == quiz['operation'],
-                                    orElse: () => Operation.additionBeginner,
-                                  ),
-                                  range: quiz['range'],
-                                  timeLimit: quiz['timeLimit'],
-                                ),
-                              ),
-                            );
-                          },
+              : PageColumn(
+                  maxWidth: PageWidth.content,
+                  child: ListView.builder(
+                    itemCount: _quizzes.length,
+                    padding: const EdgeInsets.all(16),
+                    itemBuilder: (context, index) {
+                      final quiz = _quizzes[index];
+                      return Dismissible(
+                        key: ValueKey(quiz['title']),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          color: Colors.red,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          alignment: Alignment.centerRight,
+                          child: const Icon(Icons.delete, color: Colors.white),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                        onDismissed: (direction) => _removeQuiz(quiz['title']),
+                        child: Card(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          child: ListTile(
+                            title: Text(
+                              quiz['title'],
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.edit),
+                              onPressed: () => _renameQuiz(quiz['title']),
+                              tooltip: 'Rename quiz',
+                            ),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      ResultScreen.fromHistory(
+                                    title: quiz['title'],
+                                    answeredQuestions:
+                                        List<String>.from(quiz['questions']),
+                                    answeredCorrectly:
+                                        List<bool>.from(quiz['correctness']),
+                                    totalTime: quiz['totalTime'],
+                                    operation: Operation.values.firstWhere(
+                                      (op) =>
+                                          op.toString().split('.').last ==
+                                          quiz['operation'],
+                                      orElse: () => Operation.additionBeginner,
+                                    ),
+                                    range: quiz['range'],
+                                    timeLimit: quiz['timeLimit'],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  )),
     );
   }
 }

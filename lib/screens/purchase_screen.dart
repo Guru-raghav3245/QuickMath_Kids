@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,8 +79,8 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen>
       body: Container(
         color: theme.colorScheme.background,
         child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isTablet ? 800 : 600),
+          child: PageColumn(
+            maxWidth: PageWidth.content,
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: Column(

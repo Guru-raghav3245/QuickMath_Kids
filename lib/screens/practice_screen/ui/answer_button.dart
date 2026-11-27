@@ -6,7 +6,7 @@ Widget buildAnswerButton(int answer, VoidCallback onPressed) {
       final theme = Theme.of(context);
       final screenWidth = MediaQuery.of(context).size.width;
       final scale = screenWidth / 360;
-      final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.2) : scale;
+      final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.5) : scale;
       final isTablet = screenWidth > 600;
 
       final buttonWidth = isTablet ? screenWidth * 0.5 : 100 * adjustedScale;
@@ -14,8 +14,8 @@ Widget buildAnswerButton(int answer, VoidCallback onPressed) {
       final fontSize = isTablet ? screenWidth * 0.05 : 18 * adjustedScale;
 
       return SizedBox(
-        width: buttonWidth.clamp(80, 170),
-        height: buttonHeight.clamp(40, 60),
+        width: buttonWidth.clamp(80, 300),
+        height: buttonHeight.clamp(40, 100),
         child: ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
@@ -29,7 +29,7 @@ Widget buildAnswerButton(int answer, VoidCallback onPressed) {
           child: Text(
             answer.toString(),
             style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: fontSize.clamp(16, 20),
+              fontSize: fontSize.clamp(16, 28),
               fontWeight: FontWeight.bold,
             ),
           ),

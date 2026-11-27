@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -43,7 +44,12 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         setState(() {
           _isPopupVisible = true;
-          _popupOffset = Offset(16, MediaQuery.of(context).size.height * 0.3);
+          final size = MediaQuery.of(context).size;
+          // Tablets: bottom-right, below the content (the side gutters are
+          // narrower than the popup).
+          _popupOffset = size.width > 600
+              ? Offset(size.width - 284, size.height - 360)
+              : Offset(16, size.height * 0.3);
         });
       });
     });
@@ -270,8 +276,10 @@ class _StartScreenState extends ConsumerState<StartScreen> {
         }
 
         final screenSize = MediaQuery.of(context).size;
-        const popupWidth = 220.0;
-        const popupHeight = 150.0;
+        // Tablets scale text up (see main.dart), so the popup needs more room.
+        final isWide = screenSize.width >= 600;
+        final popupWidth = isWide ? 260.0 : 220.0;
+        final popupHeight = isWide ? 210.0 : 150.0;
 
         return Positioned(
           left: _popupOffset.dx,
@@ -459,9 +467,8 @@ class _StartScreenState extends ConsumerState<StartScreen> {
             body: Stack(
               children: [
                 Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                        maxWidth: isTablet ? 700 : double.infinity),
+                  child: PageColumn(
+                    maxWidth: PageWidth.form,
                     child: SingleChildScrollView(
                       padding: EdgeInsets.all(isTablet ? 24 : 16),
                       child: Column(

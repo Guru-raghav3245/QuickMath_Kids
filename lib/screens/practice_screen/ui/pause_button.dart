@@ -4,7 +4,7 @@ Widget buildPauseButton(VoidCallback onPressed, BuildContext context) {
   final theme = Theme.of(context);
   final screenWidth = MediaQuery.of(context).size.width;
   final scale = screenWidth / 360;
-  final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.2) : scale;
+  final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.5) : scale;
   final isTablet = screenWidth > 600;
 
   final size = isTablet ? screenWidth * 0.12 : 48 * adjustedScale;

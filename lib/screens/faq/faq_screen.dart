@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'faq_data.dart';
@@ -73,8 +74,8 @@ class _FAQScreenState extends State<FAQScreen> {
       body: Container(
         color: theme.colorScheme.background,
         child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isTablet ? 800 : 600),
+          child: PageColumn(
+            maxWidth: PageWidth.content,
             child: Column(
               children: [
                 Padding(
@@ -91,7 +92,8 @@ class _FAQScreenState extends State<FAQScreen> {
                       prefixIcon:
                           Icon(Icons.search, color: theme.colorScheme.primary),
                       suffixIcon: IconButton(
-                        icon: Icon(Icons.clear, color: theme.colorScheme.primary),
+                        icon:
+                            Icon(Icons.clear, color: theme.colorScheme.primary),
                         onPressed: () {
                           _searchController.clear();
                           _filterFAQs();
@@ -99,12 +101,13 @@ class _FAQScreenState extends State<FAQScreen> {
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: theme.colorScheme.primary),
+                        borderSide:
+                            BorderSide(color: theme.colorScheme.primary),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide:
-                            BorderSide(color: theme.colorScheme.primary, width: 2),
+                        borderSide: BorderSide(
+                            color: theme.colorScheme.primary, width: 2),
                       ),
                     ),
                   ),
@@ -120,15 +123,15 @@ class _FAQScreenState extends State<FAQScreen> {
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w400,
-                                color:
-                                    theme.colorScheme.onSurface.withOpacity(0.7),
+                                color: theme.colorScheme.onSurface
+                                    .withOpacity(0.7),
                               ),
                             ),
                           )
                         : ListView.builder(
                             controller: _scrollController,
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 32),
                             itemCount: filteredFAQs.length,
                             itemBuilder: (context, index) {
                               return Card(
@@ -140,8 +143,8 @@ class _FAQScreenState extends State<FAQScreen> {
                                 child: ExpansionTile(
                                   leading: CircleAvatar(
                                     radius: 24,
-                                    backgroundColor:
-                                        theme.colorScheme.primary.withOpacity(0.1),
+                                    backgroundColor: theme.colorScheme.primary
+                                        .withOpacity(0.1),
                                     child: Icon(
                                       Icons.question_answer,
                                       color: theme.colorScheme.primary,
@@ -174,8 +177,8 @@ class _FAQScreenState extends State<FAQScreen> {
                               );
                             },
                           ),
-                    ),
                   ),
+                ),
               ],
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quickmath_kids/screens/result_screen/result_row.dart';
@@ -145,7 +146,9 @@ class _ResultScreenState extends State<ResultScreen>
   }
 
   Future<void> _saveQuiz() async {
-    if (_quizTitle == null || widget.operation == null || widget.range == null) {
+    if (_quizTitle == null ||
+        widget.operation == null ||
+        widget.range == null) {
       return;
     }
 
@@ -206,7 +209,11 @@ class _ResultScreenState extends State<ResultScreen>
     }
   }
 
-  Future<void> _sharePDFReport() async {
+  Future<void> _sharePDFReport(BuildContext buttonContext) async {
+    // iPad shows the share sheet as a popover and needs an anchor rect.
+    final box = buttonContext.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
     try {
       final file = await QuizPDFGenerator.generateQuizPDF(
         answeredQuestions: widget.answeredQuestions,
@@ -215,6 +222,7 @@ class _ResultScreenState extends State<ResultScreen>
       );
       await Share.shareXFiles(
         [XFile(file.path)],
+        sharePositionOrigin: origin,
         subject:
             'QuickMath Kids Quiz Results${_quizTitle != null ? ' - $_quizTitle' : ''}',
       );
@@ -263,141 +271,149 @@ class _ResultScreenState extends State<ResultScreen>
         ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 20),
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: Card(
-                  color: Colors.white60,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ResultRowWidget(
-                          icon: Icons.timer,
-                          label: 'Time Taken:',
-                          value:
-                              '$minutes:${seconds.toString().padLeft(2, '0')}',
-                          theme: theme.copyWith(
-                            textTheme:
-                                theme.textTheme.apply(bodyColor: textColor),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        ResultRowWidget(
-                          icon: Icons.question_answer,
-                          label: 'Questions Attempted:',
-                          value: '${widget.answeredQuestions.length}',
-                          theme: theme.copyWith(
-                            textTheme:
-                                theme.textTheme.apply(bodyColor: textColor),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        ResultRowWidget(
-                          icon: Icons.check_circle,
-                          label: 'Correct Answers:',
-                          value: '$correctAnswers',
-                          theme: theme.copyWith(
-                            textTheme:
-                                theme.textTheme.apply(bodyColor: textColor),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Expanded(
-                child: widget.answeredQuestions.isEmpty
-                    ? Center(
-                        child: FadeTransition(
-                          opacity: _fadeAnimation,
-                          child: Text(
-                            'No questions attended!',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 18,
-                              fontStyle: FontStyle.italic,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                      )
-                    : ListView.separated(
-                        itemCount: widget.answeredQuestions.length,
-                        separatorBuilder: (context, index) =>
-                            const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          return ListTile(
-                            leading: Icon(
-                              widget.answeredCorrectly[index]
-                                  ? Icons.check_circle
-                                  : Icons.cancel,
-                              color: widget.answeredCorrectly[index]
-                                  ? Colors.green
-                                  : Colors.red,
-                            ),
-                            title: Text(
-                              widget.answeredQuestions[index],
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                                color: theme.colorScheme.onSurface,
+        child: Center(
+          child: PageColumn(
+            maxWidth: PageWidth.content,
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 20),
+                  FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Card(
+                      color: Colors.white60,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ResultRowWidget(
+                              icon: Icons.timer,
+                              label: 'Time Taken:',
+                              value:
+                                  '$minutes:${seconds.toString().padLeft(2, '0')}',
+                              theme: theme.copyWith(
+                                textTheme:
+                                    theme.textTheme.apply(bodyColor: textColor),
                               ),
                             ),
-                          );
-                        },
-                      ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.home, color: Colors.white),
-                    onPressed: () {
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const StartScreen(),
+                            const SizedBox(height: 10),
+                            ResultRowWidget(
+                              icon: Icons.question_answer,
+                              label: 'Questions Attempted:',
+                              value: '${widget.answeredQuestions.length}',
+                              theme: theme.copyWith(
+                                textTheme:
+                                    theme.textTheme.apply(bodyColor: textColor),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ResultRowWidget(
+                              icon: Icons.check_circle,
+                              label: 'Correct Answers:',
+                              value: '$correctAnswers',
+                              theme: theme.copyWith(
+                                textTheme:
+                                    theme.textTheme.apply(bodyColor: textColor),
+                              ),
+                            ),
+                          ],
                         ),
-                        (route) => false,
-                      );
-                    },
-                    label: Text(
-                      'Start Screen',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: Colors.white,
                       ),
                     ),
                   ),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.share, color: Colors.white),
-                    onPressed: _sharePDFReport,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                    ),
-                    label: Text(
-                      'Share Report',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: Colors.white,
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: widget.answeredQuestions.isEmpty
+                        ? Center(
+                            child: FadeTransition(
+                              opacity: _fadeAnimation,
+                              child: Text(
+                                'No questions attended!',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 18,
+                                  fontStyle: FontStyle.italic,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: widget.answeredQuestions.length,
+                            separatorBuilder: (context, index) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              return ListTile(
+                                leading: Icon(
+                                  widget.answeredCorrectly[index]
+                                      ? Icons.check_circle
+                                      : Icons.cancel,
+                                  color: widget.answeredCorrectly[index]
+                                      ? Colors.green
+                                      : Colors.red,
+                                ),
+                                title: Text(
+                                  widget.answeredQuestions[index],
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                    color: theme.colorScheme.onSurface,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.home, color: Colors.white),
+                        onPressed: () {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const StartScreen(),
+                            ),
+                            (route) => false,
+                          );
+                        },
+                        label: Text(
+                          'Start Screen',
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
-                    ),
+                      Builder(
+                        builder: (btnContext) => ElevatedButton.icon(
+                          icon: const Icon(Icons.share, color: Colors.white),
+                          onPressed: () => _sharePDFReport(btnContext),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                          ),
+                          label: Text(
+                            'Share Report',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),

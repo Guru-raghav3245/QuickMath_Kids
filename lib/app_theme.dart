@@ -29,7 +29,7 @@ class AppTheme {
   static double _scaleFactor(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final baseScale = screenWidth / 360;
-    return screenWidth > 600 ? baseScale.clamp(0.8, 1.2) : baseScale;
+    return screenWidth > 600 ? baseScale.clamp(0.8, 1.5) : baseScale;
   }
 
   static ThemeData getTheme(
@@ -77,7 +77,7 @@ class AppTheme {
         toolbarHeight: 56 * scale,
         titleTextStyle: TextStyle(
           color: onPrimaryColor,
-          fontSize: (isTablet ? 18 : 20) * scale,
+          fontSize: (isTablet ? 18 : 20) * (isTablet ? 1.0 : scale),
           fontWeight: FontWeight.bold,
         ),
         iconTheme: IconThemeData(
@@ -101,7 +101,7 @@ class AppTheme {
             horizontal: 18 * scale,
           ),
           textStyle: TextStyle(
-            fontSize: (isTablet ? 16 : 16) * scale,
+            fontSize: (isTablet ? 16 : 16) * (isTablet ? 1.0 : scale),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -115,21 +115,21 @@ class AppTheme {
       ),
       textTheme: TextTheme(
         headlineMedium: TextStyle(
-          fontSize: (isTablet ? 18 : 18) * scale,
+          fontSize: (isTablet ? 18 : 18) * (isTablet ? 1.0 : scale),
           fontWeight: FontWeight.bold,
           color: onSurfaceColor,
         ),
         titleLarge: TextStyle(
-          fontSize: (isTablet ? 16 : 16) * scale,
+          fontSize: (isTablet ? 16 : 16) * (isTablet ? 1.0 : scale),
           fontWeight: FontWeight.bold,
           color: onSurfaceColor,
         ),
         bodyLarge: TextStyle(
-          fontSize: (isTablet ? 14 : 14) * scale,
+          fontSize: (isTablet ? 14 : 14) * (isTablet ? 1.0 : scale),
           color: onSurfaceColor,
         ),
         titleMedium: TextStyle(
-          fontSize: (isTablet ? 14 : 14) * scale,
+          fontSize: (isTablet ? 14 : 14) * (isTablet ? 1.0 : scale),
           color: onSurfaceColor,
         ),
       ),
@@ -141,7 +141,7 @@ class AppTheme {
       scaffoldBackgroundColor: backgroundColor,
       inputDecorationTheme: InputDecorationTheme(
         labelStyle: TextStyle(
-          fontSize: (isTablet ? 14 : 14) * scale,
+          fontSize: (isTablet ? 14 : 14) * (isTablet ? 1.0 : scale),
           color: onSurfaceColor,
         ),
         border: OutlineInputBorder(
@@ -173,7 +173,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         contentTextStyle: TextStyle(
-          fontSize: (isTablet ? 14 : 14) * scale,
+          fontSize: (isTablet ? 14 : 14) * (isTablet ? 1.0 : scale),
           color: Colors.white,
           fontWeight: FontWeight.w500,
         ),

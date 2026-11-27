@@ -31,7 +31,6 @@ dependencies:
   upgrader: ^13.5.0
   in_app_purchase_android: ^0.5.1
   package_info_plus: ^10.2.0
-  change_app_package_name: ^1.5.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -41,4 +40,5 @@ dev_dependencies:
 flutter:
   assets:
     - assets/QuickMath_Kids_logo.png
+    - assets/google_fonts/
   uses-material-design: true

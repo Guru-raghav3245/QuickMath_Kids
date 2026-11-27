@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -524,7 +525,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         final theme = AppTheme.getTheme(ref, isDarkMode, context);
         final screenWidth = MediaQuery.of(context).size.width;
         final scale = screenWidth / 360;
-        final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.2) : scale;
+        final adjustedScale = screenWidth > 600 ? scale.clamp(0.8, 1.5) : scale;
         final isTablet = screenWidth > 600;
 
         int displayTime = widget.sessionTimeLimit != null
@@ -596,291 +597,314 @@ class _PracticeScreenState extends State<PracticeScreen> {
             body: SafeArea(
               child: Container(
                 color: theme.colorScheme.background,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: confettiManager.buildCorrectConfetti(),
-                    ),
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: confettiManager.buildWrongConfetti(),
-                    ),
-                    if (_isWrongAnswerQuestion)
-                      Positioned(
-                        top: 8.0 * adjustedScale,
-                        right: 8.0 * adjustedScale,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.0 * adjustedScale,
-                            vertical: 4.0 * adjustedScale,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent,
-                            borderRadius:
-                                BorderRadius.circular(5 * adjustedScale),
-                          ),
-                          child: Text(
-                            'Previous Wrong Answer',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12 * adjustedScale,
-                              color: Colors.white,
+                child: Center(
+                  child: PageColumn(
+                    maxWidth: PageWidth.content,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: confettiManager.buildCorrectConfetti(),
+                        ),
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: confettiManager.buildWrongConfetti(),
+                        ),
+                        if (_isWrongAnswerQuestion)
+                          Positioned(
+                            top: 8.0 * adjustedScale,
+                            right: 8.0 * adjustedScale,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8.0 * adjustedScale,
+                                vertical: 4.0 * adjustedScale,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.redAccent,
+                                borderRadius:
+                                    BorderRadius.circular(5 * adjustedScale),
+                              ),
+                              child: Text(
+                                'Previous Wrong Answer',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12 * adjustedScale,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        SizedBox(height: 80 * adjustedScale),
-                        buildTimerCard(
-                            formatTime(_quizTimer.secondsPassed), context),
-                        Expanded(
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Stack(
-                                  alignment: Alignment.center,
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 80 * adjustedScale),
+                            buildTimerCard(
+                                formatTime(_quizTimer.secondsPassed), context),
+                            Expanded(
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    ElevatedButton(
-                                      onPressed: () => _triggerTTSSpeech(ref),
-                                      style: ElevatedButton.styleFrom(
-                                        shape: const CircleBorder(),
-                                        elevation: 8,
-                                        backgroundColor:
-                                            theme.colorScheme.primary,
-                                        padding: EdgeInsets.all(isTablet
-                                            ? screenWidth * 0.1
-                                            : 40 * adjustedScale),
-                                      ),
-                                      child: Icon(
-                                        Icons.record_voice_over,
-                                        size: isTablet
-                                            ? screenWidth * 0.1
-                                            : 60 * adjustedScale,
-                                        color: theme.colorScheme.onPrimary,
-                                      ),
-                                    ),
-                                    Positioned(
-                                      top: 0,
-                                      right: 0,
-                                      child: IconButton(
-                                        onPressed: _showHintDialog,
-                                        icon: Icon(Icons.lightbulb_outline,
-                                            color: theme.iconTheme.color),
-                                        style: IconButton.styleFrom(
-                                          backgroundColor:
-                                              Colors.deepOrangeAccent,
-                                          shape: const CircleBorder(),
+                                    Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        ElevatedButton(
+                                          onPressed: () =>
+                                              _triggerTTSSpeech(ref),
+                                          style: ElevatedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            elevation: 8,
+                                            backgroundColor:
+                                                theme.colorScheme.primary,
+                                            padding: EdgeInsets.all(isTablet
+                                                ? (screenWidth * 0.1)
+                                                    .clamp(50.0, 130.0)
+                                                : 40 * adjustedScale),
+                                          ),
+                                          child: Icon(
+                                            Icons.record_voice_over,
+                                            size: isTablet
+                                                ? (screenWidth * 0.1)
+                                                    .clamp(50.0, 130.0)
+                                                : 60 * adjustedScale,
+                                            color: theme.colorScheme.onPrimary,
+                                          ),
                                         ),
-                                        tooltip: 'Show Hint',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(
-                                    height: isTablet ? 40 : 40 * adjustedScale),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 16.0 * adjustedScale),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.surface,
-                                      borderRadius: BorderRadius.all(
-                                          Radius.circular(20 * adjustedScale)),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: isDarkMode
-                                              ? Colors.black.withOpacity(0.3)
-                                              : Colors.grey.withOpacity(0.3),
-                                          spreadRadius: 2,
-                                          blurRadius: 5,
-                                          offset: const Offset(0, 3),
+                                        Positioned(
+                                          top: 0,
+                                          right: 0,
+                                          child: IconButton(
+                                            onPressed: _showHintDialog,
+                                            icon: Icon(Icons.lightbulb_outline,
+                                                color: theme.iconTheme.color),
+                                            style: IconButton.styleFrom(
+                                              backgroundColor:
+                                                  Colors.deepOrangeAccent,
+                                              shape: const CircleBorder(),
+                                            ),
+                                            tooltip: 'Show Hint',
+                                          ),
                                         ),
                                       ],
                                     ),
-                                    padding: EdgeInsets.all(16 * adjustedScale),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            buildAnswerButton(
-                                              answerOptions[0],
-                                              () => checkAnswer(
-                                                  answerOptions[0], ref),
-                                            ),
-                                            SizedBox(
-                                                width: isTablet
-                                                    ? 20
-                                                    : 12 * adjustedScale),
-                                            buildAnswerButton(
-                                              answerOptions[1],
-                                              () => checkAnswer(
-                                                  answerOptions[1], ref),
+                                    SizedBox(
+                                        height:
+                                            isTablet ? 40 : 40 * adjustedScale),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 16.0 * adjustedScale),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: theme.colorScheme.surface,
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(
+                                                  20 * adjustedScale)),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: isDarkMode
+                                                  ? Colors.black
+                                                      .withOpacity(0.3)
+                                                  : Colors.grey
+                                                      .withOpacity(0.3),
+                                              spreadRadius: 2,
+                                              blurRadius: 5,
+                                              offset: const Offset(0, 3),
                                             ),
                                           ],
                                         ),
-                                        SizedBox(
-                                            height: isTablet
-                                                ? 20
-                                                : 12 * adjustedScale),
-                                        buildAnswerButton(
-                                          answerOptions[2],
-                                          () => checkAnswer(
-                                              answerOptions[2], ref),
+                                        padding:
+                                            EdgeInsets.all(16 * adjustedScale),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                buildAnswerButton(
+                                                  answerOptions[0],
+                                                  () => checkAnswer(
+                                                      answerOptions[0], ref),
+                                                ),
+                                                SizedBox(
+                                                    width: isTablet
+                                                        ? 20
+                                                        : 12 * adjustedScale),
+                                                buildAnswerButton(
+                                                  answerOptions[1],
+                                                  () => checkAnswer(
+                                                      answerOptions[1], ref),
+                                                ),
+                                              ],
+                                            ),
+                                            SizedBox(
+                                                height: isTablet
+                                                    ? 20
+                                                    : 12 * adjustedScale),
+                                            buildAnswerButton(
+                                              answerOptions[2],
+                                              () => checkAnswer(
+                                                  answerOptions[2], ref),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                        height:
+                                            isTablet ? 80 : 40 * adjustedScale),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isTablet
+                                    ? 40.0 * adjustedScale
+                                    : 24.0 * adjustedScale,
+                                vertical: 8.0 * adjustedScale,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 200 * adjustedScale,
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.surface
+                                          .withOpacity(0.7),
+                                      borderRadius: BorderRadius.circular(
+                                          30 * adjustedScale),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: isDarkMode
+                                              ? Colors.black.withOpacity(0.2)
+                                              : Colors.grey.withOpacity(0.2),
+                                          spreadRadius: 1,
+                                          blurRadius: 3,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.0 * adjustedScale,
+                                      vertical: 8.0 * adjustedScale,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          ref.watch(volumeProvider) > 0.66
+                                              ? Icons.volume_up
+                                              : ref.watch(volumeProvider) > 0.33
+                                                  ? Icons.volume_down
+                                                  : Icons.volume_mute,
+                                          color: theme.colorScheme.primary,
+                                          size: isTablet
+                                              ? 28 * adjustedScale
+                                              : 20 * adjustedScale,
+                                        ),
+                                        SizedBox(width: 8 * adjustedScale),
+                                        Expanded(
+                                          child: SliderTheme(
+                                            data: SliderTheme.of(context)
+                                                .copyWith(
+                                              activeTrackColor:
+                                                  theme.colorScheme.primary,
+                                              inactiveTrackColor: theme
+                                                  .colorScheme.onSurface
+                                                  .withOpacity(0.1),
+                                              thumbColor:
+                                                  theme.colorScheme.primary,
+                                              overlayColor: theme
+                                                  .colorScheme.primary
+                                                  .withOpacity(0.2),
+                                              trackHeight: isTablet
+                                                  ? 6 * adjustedScale
+                                                  : 4 * adjustedScale,
+                                              thumbShape: RoundSliderThumbShape(
+                                                enabledThumbRadius: isTablet
+                                                    ? 12 * adjustedScale
+                                                    : 8 * adjustedScale,
+                                              ),
+                                              overlayShape:
+                                                  RoundSliderOverlayShape(
+                                                overlayRadius: isTablet
+                                                    ? 16 * adjustedScale
+                                                    : 12 * adjustedScale,
+                                              ),
+                                            ),
+                                            child: Slider(
+                                              value: ref.watch(volumeProvider),
+                                              min: 0.0,
+                                              max: 1.0,
+                                              divisions: 10,
+                                              onChanged: (value) {
+                                                ref
+                                                    .read(
+                                                        volumeProvider.notifier)
+                                                    .state = value;
+                                              },
+                                            ),
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ),
-                                SizedBox(
-                                    height: isTablet ? 80 : 40 * adjustedScale),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isTablet
-                                ? 40.0 * adjustedScale
-                                : 24.0 * adjustedScale,
-                            vertical: 8.0 * adjustedScale,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 200 * adjustedScale,
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.surface
-                                      .withOpacity(0.7),
-                                  borderRadius:
-                                      BorderRadius.circular(30 * adjustedScale),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: isDarkMode
-                                          ? Colors.black.withOpacity(0.2)
-                                          : Colors.grey.withOpacity(0.2),
-                                      spreadRadius: 1,
-                                      blurRadius: 3,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.0 * adjustedScale,
-                                  vertical: 8.0 * adjustedScale,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      ref.watch(volumeProvider) > 0.66
-                                          ? Icons.volume_up
-                                          : ref.watch(volumeProvider) > 0.33
-                                              ? Icons.volume_down
-                                              : Icons.volume_mute,
-                                      color: theme.colorScheme.primary,
-                                      size: isTablet
-                                          ? 28 * adjustedScale
-                                          : 20 * adjustedScale,
-                                    ),
-                                    SizedBox(width: 8 * adjustedScale),
-                                    Expanded(
-                                      child: SliderTheme(
-                                        data: SliderTheme.of(context).copyWith(
-                                          activeTrackColor:
-                                              theme.colorScheme.primary,
-                                          inactiveTrackColor: theme
-                                              .colorScheme.onSurface
-                                              .withOpacity(0.1),
-                                          thumbColor: theme.colorScheme.primary,
-                                          overlayColor: theme
-                                              .colorScheme.primary
-                                              .withOpacity(0.2),
-                                          trackHeight: isTablet
-                                              ? 6 * adjustedScale
-                                              : 4 * adjustedScale,
-                                          thumbShape: RoundSliderThumbShape(
-                                            enabledThumbRadius: isTablet
-                                                ? 12 * adjustedScale
-                                                : 8 * adjustedScale,
-                                          ),
-                                          overlayShape: RoundSliderOverlayShape(
-                                            overlayRadius: isTablet
-                                                ? 16 * adjustedScale
-                                                : 12 * adjustedScale,
-                                          ),
-                                        ),
-                                        child: Slider(
-                                          value: ref.watch(volumeProvider),
-                                          min: 0.0,
-                                          max: 1.0,
-                                          divisions: 10,
-                                          onChanged: (value) {
-                                            ref
-                                                .read(volumeProvider.notifier)
-                                                .state = value;
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 16 * adjustedScale),
-                              Consumer(
-                                builder: (context, ref, child) {
-                                  final billingService =
-                                      ref.watch(billingServiceProvider);
-                                  return FloatingActionButton(
-                                    onPressed: billingService.isPremium
-                                        ? _showPauseDialog
-                                        : () {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  'Pause feature is available for premium users',
-                                                  style: GoogleFonts.poppins(
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: 14,
-                                                    color: Colors.white,
+                                  SizedBox(width: 16 * adjustedScale),
+                                  Consumer(
+                                    builder: (context, ref, child) {
+                                      final billingService =
+                                          ref.watch(billingServiceProvider);
+                                      return FloatingActionButton(
+                                        onPressed: billingService.isPremium
+                                            ? _showPauseDialog
+                                            : () {
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Pause feature is available for premium users',
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        fontSize: 14,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                    duration:
+                                                        Duration(seconds: 2),
                                                   ),
-                                                ),
-                                                duration: Duration(seconds: 2),
-                                              ),
-                                            );
-                                          },
-                                    backgroundColor: billingService.isPremium
-                                        ? theme.colorScheme.primary
-                                        : theme.colorScheme.surface
-                                            .withOpacity(0.7),
-                                    tooltip: billingService.isPremium
-                                        ? 'Pause Quiz'
-                                        : 'Premium feature',
-                                    child: Icon(
-                                      Icons.pause,
-                                      color: billingService.isPremium
-                                          ? Colors.white
-                                          : Colors.grey,
-                                    ),
-                                  );
-                                },
+                                                );
+                                              },
+                                        backgroundColor:
+                                            billingService.isPremium
+                                                ? theme.colorScheme.primary
+                                                : theme.colorScheme.surface
+                                                    .withOpacity(0.7),
+                                        tooltip: billingService.isPremium
+                                            ? 'Pause Quiz'
+                                            : 'Premium feature',
+                                        child: Icon(
+                                          Icons.pause,
+                                          color: billingService.isPremium
+                                              ? Colors.white
+                                              : Colors.grey,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

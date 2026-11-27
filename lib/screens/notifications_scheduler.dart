@@ -1,3 +1,4 @@
+import 'package:quickmath_kids/widgets/page_column.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -26,17 +27,28 @@ class _NotificationDemoState extends State<NotificationDemo> {
   @override
   void initState() {
     super.initState();
-    _initializeNotifications();
     tz.initializeTimeZones();
-    _loadPendingNotifications();
+    // Must finish initializing before the plugin is queried (fails on iOS otherwise).
+    _initializeNotifications().then((_) => _loadPendingNotifications());
   }
 
   Future<void> _initializeNotifications() async {
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
+    // iOS: no permission prompt on init; we ask when the user taps "Set Daily Reminder".
+    const DarwinInitializationSettings initializationSettingsDarwin =
+        DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
+
     const InitializationSettings initializationSettings =
-        InitializationSettings(android: initializationSettingsAndroid);
+        InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: initializationSettingsDarwin,
+    );
 
     const AndroidNotificationChannel channel = AndroidNotificationChannel(
       'reminder_channel_id',
@@ -67,6 +79,19 @@ class _NotificationDemoState extends State<NotificationDemo> {
   }
 
   Future<void> _scheduleDailyNotification() async {
+    // iOS only (null elsewhere): ask for permission now, on a user action.
+    final iosGranted = await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: false, sound: true);
+    if (iosGranted == false) {
+      _showErrorDialog(
+        'Notifications are turned off for QuickMath Kids. '
+        'Enable them in Settings > Notifications to get reminders.',
+      );
+      return;
+    }
+
     final now = DateTime.now();
     var scheduledDate = DateTime(
       now.year,
@@ -99,6 +124,11 @@ class _NotificationDemoState extends State<NotificationDemo> {
 
     final NotificationDetails notificationDetails = NotificationDetails(
       android: androidNotificationDetails,
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: false,
+        presentSound: true,
+      ),
     );
 
     int notificationId = scheduledDate.millisecondsSinceEpoch ~/ 1000;
@@ -263,8 +293,8 @@ class _NotificationDemoState extends State<NotificationDemo> {
       body: Container(
         color: theme.colorScheme.background,
         child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isTablet ? 800 : 600),
+          child: PageColumn(
+            maxWidth: PageWidth.content,
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: Column(
