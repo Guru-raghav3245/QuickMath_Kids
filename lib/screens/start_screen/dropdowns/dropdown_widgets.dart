@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:quickmath_kids/question_logic/enum_values.dart';
 import 'package:quickmath_kids/services/billing_service.dart';
 import 'package:quickmath_kids/screens/purchase_screen.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class OperationDropdown extends ConsumerWidget {
   final Operation selectedOperation;
@@ -547,7 +548,7 @@ class RangeDropdown extends ConsumerWidget {
   }
 
   void _showPremiumSnackBar(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTopSnackBar(context, 
       SnackBar(
         content: Row(
           children: [

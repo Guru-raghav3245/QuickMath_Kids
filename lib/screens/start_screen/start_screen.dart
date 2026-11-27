@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'package:quickmath_kids/screens/purchase_screen.dart';
 import 'package:flutter/foundation.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class StartScreen extends ConsumerStatefulWidget {
   const StartScreen({
@@ -587,7 +588,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
                                   isPremium ? -1 : await _getRemainingQuizzes();
 
                               if (!isPremium && remaining <= 0) {
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                showTopSnackBar(context, 
                                   SnackBar(
                                     content: Row(
                                       children: [
@@ -688,7 +689,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
                                   _refreshKey++;
                                 });
 
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                showTopSnackBar(context, 
                                   SnackBar(
                                     content: Text(
                                       'Premium status and settings reset to free tier.',

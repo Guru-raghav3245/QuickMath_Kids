@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class SupportScreen extends StatelessWidget {
   const SupportScreen({super.key});
@@ -27,7 +28,7 @@ class SupportScreen extends StatelessWidget {
       }
     } catch (e) {
       print('Error launching email: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTopSnackBar(context, 
         SnackBar(
           content: Text(
             'Unable to open email client. Please try again or use master.guru.raghav@gmail.com manually.',
@@ -196,7 +197,7 @@ class SupportScreen extends StatelessWidget {
                                 onPressed: () {
                                   Clipboard.setData(const ClipboardData(
                                       text: 'master.guru.raghav@gmail.com'));
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  showTopSnackBar(context, 
                                     SnackBar(
                                       content: Text(
                                         'Email copied to clipboard!',

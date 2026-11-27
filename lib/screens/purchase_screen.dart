@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/billing_service.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class PurchaseScreen extends ConsumerStatefulWidget {
   const PurchaseScreen({super.key});
@@ -45,7 +46,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen>
         .restorePurchase(userInitiated: true);
     if (!mounted) return;
     setState(() => _isRestoring = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    showTopSnackBar(context, SnackBar(
       content: Text(restored
           ? 'Premium restored!'
           : 'No previous purchase found for this account.'),
@@ -245,8 +246,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen>
                                       _isPurchasing = false;
                                     });
                                     if (success) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
+                                      showTopSnackBar(context, 
                                         SnackBar(
                                           content: Text(
                                             'Welcome to Premium!',
@@ -444,7 +444,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen>
                           setDialogState(() => isRedeeming = false);
                           Navigator.pop(context);
 
-                          ScaffoldMessenger.of(context).showSnackBar(
+                          showTopSnackBar(context, 
                             SnackBar(
                               content: Text(
                                 '✅ Code sent to Play Store!\nComplete redemption, then return to app.',

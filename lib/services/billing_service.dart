@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 final billingServiceProvider = ChangeNotifierProvider<BillingService>((ref) {
   final billingService = BillingService();
@@ -298,8 +299,7 @@ class BillingService extends ChangeNotifier {
   }
 
   void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    showTopSnackBar(context, SnackBar(content: Text(message)));
   }
 
   @override

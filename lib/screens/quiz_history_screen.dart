@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/quiz_history_service.dart';
 import 'package:quickmath_kids/screens/result_screen/result_screen.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class QuizHistoryScreen extends StatefulWidget {
   const QuizHistoryScreen({super.key});
@@ -46,7 +47,7 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
         _quizzes.add(quizToRemove);
         _quizzes.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
       });
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTopSnackBar(context, 
         SnackBar(
           content: Text(
             'Failed to remove quiz: $e',
@@ -114,7 +115,7 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
         setState(() {
           _quizzes.clear();
         });
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Quiz history cleared',
@@ -127,7 +128,7 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
           ),
         );
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Failed to clear history: $e',
@@ -208,7 +209,7 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
           quiz['title'] = newTitle;
           _quizzes.sort((a, b) => b['timestamp'].compareTo(a['timestamp']));
         });
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Quiz renamed successfully',
@@ -221,7 +222,7 @@ class _QuizHistoryScreenState extends State<QuizHistoryScreen> {
           ),
         );
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Failed to rename quiz: $e',

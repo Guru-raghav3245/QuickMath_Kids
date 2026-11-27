@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:quickmath_kids/screens/purchase_screen.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class TimeWheelPicker extends StatefulWidget {
   final int initialIndex;
@@ -216,7 +217,7 @@ class _TimeWheelPickerState extends State<TimeWheelPicker> {
                   onPressed: () {
                     _startInactivityTimer(); // Reset timer on button press
                     if (!widget.isPremium && _selectedIndex != freeTierDefaultIndex) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      showTopSnackBar(context, 
                         SnackBar(
                           content: Row(
                             children: [

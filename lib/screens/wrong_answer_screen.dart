@@ -2,6 +2,7 @@ import 'package:quickmath_kids/widgets/page_column.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../question_logic/wrong_answer_service.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class WrongAnswersScreen extends StatefulWidget {
   const WrongAnswersScreen({super.key});
@@ -46,7 +47,7 @@ class _WrongAnswersScreenState extends State<WrongAnswersScreen> {
       setState(() {
         _wrongQuestions.insert(index, questionToRemove);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTopSnackBar(context, 
         SnackBar(
           content: Text(
             'Failed to remove question: $e',
@@ -114,7 +115,7 @@ class _WrongAnswersScreenState extends State<WrongAnswersScreen> {
         setState(() {
           _wrongQuestions.clear();
         });
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'All wrong answers cleared',
@@ -127,7 +128,7 @@ class _WrongAnswersScreenState extends State<WrongAnswersScreen> {
           ),
         );
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Failed to clear questions: $e',

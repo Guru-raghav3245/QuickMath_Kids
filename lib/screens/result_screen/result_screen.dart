@@ -9,6 +9,7 @@ import 'package:quickmath_kids/screens/start_screen/start_screen.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class ResultScreen extends StatefulWidget {
   final String? title;
@@ -178,7 +179,7 @@ class _ResultScreenState extends State<ResultScreen>
       await prefs.setInt('daily_quizzes', quizzesTaken);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Quiz saved successfully',
@@ -193,7 +194,7 @@ class _ResultScreenState extends State<ResultScreen>
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Failed to save quiz: $e',
@@ -228,7 +229,7 @@ class _ResultScreenState extends State<ResultScreen>
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTopSnackBar(context, 
           SnackBar(
             content: Text(
               'Error sharing PDF: ${e.toString()}',

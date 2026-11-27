@@ -22,6 +22,7 @@ import 'package:quickmath_kids/services/billing_service.dart';
 import 'package:quickmath_kids/screens/settings_screen.dart';
 import 'package:quickmath_kids/screens/result_screen/result_screen.dart';
 import 'package:quickmath_kids/screens/start_screen/start_screen.dart';
+import 'package:quickmath_kids/widgets/top_snack_bar.dart';
 
 class PracticeScreen extends StatefulWidget {
   final Function(String, WidgetRef) triggerTTS;
@@ -862,8 +863,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                         onPressed: billingService.isPremium
                                             ? _showPauseDialog
                                             : () {
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
+                                                showTopSnackBar(context, 
                                                   SnackBar(
                                                     content: Text(
                                                       'Pause feature is available for premium users',
