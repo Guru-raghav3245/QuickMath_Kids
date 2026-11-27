@@ -59,7 +59,7 @@ final List<FAQItem> allFAQs = [
   FAQItem(
     question: "What devices does it support?",
     answer:
-        "Currently, it’s only available for Android devices via the Google Play Store.",
+        "QuickMath Kids works on Android phones and tablets, and on iPhone and iPad.",
   ),
   FAQItem(
     question: "Can I switch to dark mode?",

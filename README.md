@@ -62,7 +62,7 @@ An interactive math practice app designed to make learning fun and engaging for 
 
 ## Technical Details
 
-- **Platform**: Android-only (available on Google Play Store).
+- **Platform**: Android (Google Play). iOS/iPadOS port in progress.
 - **Language**: English (additional languages planned for future updates).
 - **Safety**: No personal data collection, child-friendly design.
 
