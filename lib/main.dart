@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:quickmath_kids/screens/start_screen/start_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:upgrader/upgrader.dart';
 import 'app_theme.dart';
 import 'package:quickmath_kids/services/billing_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Offline-first: Poppins weights are bundled in assets/google_fonts/.
+  GoogleFonts.config.allowRuntimeFetching = false;
   // iPad may rotate so we can show a "use portrait" warning; everything else
   // stays portrait-locked.
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
