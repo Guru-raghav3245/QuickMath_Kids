@@ -137,9 +137,7 @@ class BillingService extends ChangeNotifier {
               isPurchased = true;
 
               // CRITICAL FIX: Ensure redeemed codes are acknowledged
-              if (purchase.pendingCompletePurchase) {
-                _iap.completePurchase(purchase);
-              }
+              _completePurchase(purchase);
 
               if (!completer.isCompleted) completer.complete(true);
             } else if (purchase.status == PurchaseStatus.error) {
@@ -260,9 +258,7 @@ class BillingService extends ChangeNotifier {
             _storage.write(key: _resetKey, value: 'false');
 
             // CRITICAL: Acknowledge purchase so Play Store knows redemption is finished
-            if (purchase.pendingCompletePurchase) {
-              _iap.completePurchase(purchase);
-            }
+            _completePurchase(purchase);
             debugPrint(
                 'BillingService: Premium purchased/restored successfully');
             notifyListeners();
@@ -277,14 +273,23 @@ class BillingService extends ChangeNotifier {
             debugPrint(
                 'BillingService: Purchase ${purchase.status.name}: ${purchase.error}');
             // Apple expects failed/cancelled transactions to be finished too.
-            if (purchase.pendingCompletePurchase) {
-              _iap.completePurchase(purchase);
-            }
+            _completePurchase(purchase);
             _finishPurchaseFlow(purchase.status);
             break;
         }
       }
     }
+  }
+
+  // completePurchase can throw synchronously: in_app_purchase_storekit's StoreKit 2
+  // path null-checks purchaseID, which is null for transaction id 0 (the first
+  // Xcode-local test transaction). An escaped error skipped _finishPurchaseFlow and
+  // left the purchase spinner hanging, so log it instead.
+  void _completePurchase(PurchaseDetails purchase) {
+    if (!purchase.pendingCompletePurchase) return;
+    Future.sync(() => _iap.completePurchase(purchase)).catchError((Object e) {
+      debugPrint('BillingService: completePurchase failed: $e');
+    });
   }
 
   void _finishPurchaseFlow(PurchaseStatus status) {
