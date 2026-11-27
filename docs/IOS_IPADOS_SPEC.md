@@ -24,6 +24,11 @@ Status: proposed. Scope: technical changes only (code, project config, build). S
 | B4 (finish failed/cancelled transactions; purchase result from stream) | Code done |
 | **Billing end-to-end testing** (local StoreKit, simulator) | **Buy: passed** (2026-11-27, iPhone 17 Pro, iOS 26.5, launched from Xcode): product loads, purchase sheet, "Welcome to Premium!", premium UI. **Cancel and reinstall + Restore: not yet run.** Sandbox (App Store Connect, B2) not tested. See notes below. |
 | 3.5 TTS (iOS audio session, rate/pitch mapping) | Code done; not yet verified by ear with the silent switch on |
+| 3.4 Notifications | Code done. Reminders are **not shown while the app is open, on either platform** (decision 2026-11-27): iOS hides them by default (no `UNUserNotificationCenter` delegate is set); Android unschedules them while the app is in the foreground (`ReminderService`, `63764ff`, verified on an Android 15 emulator). Not yet tested on a real iPhone. |
+| `google_fonts` offline (3.6) | Done (`4d9d190`): runtime fetching off; all used Poppins weights bundled, including Medium Italic |
+| 3.7 Copy (FAQ, README) | Done (`a53e549`) |
+| X7, privacy manifest (3.8) | Done (`9da8e17`): `ITSAppUsesNonExemptEncryption = false`; `PrivacyInfo.xcprivacy` (no tracking, no data collected, UserDefaults CA92.1) in the Runner target. Pod manifests not individually checked. |
+| B8 StoreKit file in git | `ios/Products.storekit` committed (`73b2410`); it was gitignored before, so fresh clones lacked it |
 
 Billing test notes (2026-11-27):
 
@@ -82,7 +87,7 @@ The reminder code in `notifications_scheduler.dart` builds Android-only details.
 
 - Initialize with `DarwinInitializationSettings` alongside the Android settings, with permission requests off at init and requested explicitly (`requestPermissions`) when the user sets a reminder.
 - Pass `DarwinNotificationDetails` in `NotificationDetails(iOS: ...)`.
-- In `AppDelegate.swift`, set `UNUserNotificationCenter.current().delegate = self` so notifications show while the app is in the foreground.
+- ~~In `AppDelegate.swift`, set `UNUserNotificationCenter.current().delegate = self` so notifications show while the app is in the foreground.~~ Dropped: reminders must not show while the app is open. Leave the delegate unset on iOS; Android suppresses them in `lib/services/reminder_service.dart` by scheduling only while the app is in the background.
 - `androidScheduleMode: exactAllowWhileIdle` can stay, since iOS ignores it. iOS has no exact-alarm permission.
 - `matchDateTimeComponents: time` (daily repeat) is supported on iOS.
 - Handle the "permission denied" state with a message pointing to Settings.
